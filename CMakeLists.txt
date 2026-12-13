@@ -33,15 +33,8 @@ if(BUILD_TESTING)
 endif()
 
 install(
-  DIRECTORY config description launch
+  DIRECTORY config description launch worlds
   DESTINATION share/${PROJECT_NAME}
-)
-
-# The legacy obstacles.world uses Gazebo Classic model:// meshes that are not
-# distributed with Gazebo Sim. Install the self-contained Gazebo Sim world.
-install(
-  FILES worlds/empty.world
-  DESTINATION share/${PROJECT_NAME}/worlds
 )
 
 ament_package()

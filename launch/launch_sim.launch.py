@@ -26,7 +26,7 @@ def generate_launch_description():
     )
 
     default_world = os.path.join(
-        get_package_share_directory(package_name), 'worlds', 'empty.world')
+        get_package_share_directory(package_name), 'worlds', 'my_world.sdf')
     world = LaunchConfiguration('world')
     world_arg = DeclareLaunchArgument(
         'world', default_value=default_world, description='World to load')
