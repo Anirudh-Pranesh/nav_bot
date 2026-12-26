@@ -8,6 +8,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
 from launch_ros.actions import Node
+from launch.actions import TimerAction
 
 
 
@@ -56,6 +57,24 @@ def generate_launch_description():
         output='screen',
     )
 
+    diff_drive_spawner = TimerAction(
+        period=3.0,
+        actions=[Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=['diff_cont'],
+        )]
+    )
+
+    joint_broad_spawner = TimerAction(
+        period=3.0,
+        actions=[Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=['joint_broad'],
+        )]
+    )
+
 
     # Launch them all!
     return LaunchDescription([
@@ -64,4 +83,6 @@ def generate_launch_description():
         gazebo,
         spawn_entity,
         ros_gz_bridge,
+        diff_drive_spawner,
+        joint_broad_spawner
     ])
