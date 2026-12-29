@@ -23,6 +23,10 @@ diff_cont:
 
     # NOTE : use_stamped_vel is no longer a parameter for diff_drive_controller, and it always used TwistStamped
 
+    # Ramp the wheel speed so the nose doesn't lift and tilt the lidar into the ground
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 1.0  # m/s^2
+
     # open_loop: false
 
     # wheels_per_side: x

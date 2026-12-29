@@ -76,6 +76,19 @@ def generate_launch_description():
     )
 
 
+    # Joystick teleop (joy_node + teleop_node), using our own speed settings
+    joystick_params = os.path.join(
+        get_package_share_directory(package_name), 'config', 'joystick.yaml')
+    joystick = IncludeLaunchDescription(
+                PythonLaunchDescriptionSource([os.path.join(
+                    get_package_share_directory('teleop_twist_joy'), 'launch', 'teleop-launch.py')]),
+                launch_arguments={
+                    'config_filepath': joystick_params,
+                    'joy_vel': '/diff_cont/cmd_vel',
+                    'publish_stamped_twist': 'true',
+                }.items(),
+             )
+
     # Launch them all!
     return LaunchDescription([
         rsp,
@@ -84,5 +97,6 @@ def generate_launch_description():
         spawn_entity,
         ros_gz_bridge,
         diff_drive_spawner,
-        joint_broad_spawner
+        joint_broad_spawner,
+        joystick
     ])
