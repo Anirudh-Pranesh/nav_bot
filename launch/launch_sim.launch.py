@@ -27,7 +27,7 @@ def generate_launch_description():
     )
 
     default_world = os.path.join(
-        get_package_share_directory(package_name), 'worlds', 'my_world.sdf')
+        get_package_share_directory(package_name), 'worlds', 'simple_world_small.sdf')
     world = LaunchConfiguration('world')
     world_arg = DeclareLaunchArgument(
         'world', default_value=default_world, description='World to load')
@@ -58,7 +58,7 @@ def generate_launch_description():
     )
 
     diff_drive_spawner = TimerAction(
-        period=3.0,
+        period=15.0,
         actions=[Node(
             package='controller_manager',
             executable='spawner',
@@ -67,7 +67,7 @@ def generate_launch_description():
     )
 
     joint_broad_spawner = TimerAction(
-        period=3.0,
+        period=15.0,
         actions=[Node(
             package='controller_manager',
             executable='spawner',
@@ -84,10 +84,45 @@ def generate_launch_description():
                     get_package_share_directory('teleop_twist_joy'), 'launch', 'teleop-launch.py')]),
                 launch_arguments={
                     'config_filepath': joystick_params,
-                    'joy_vel': '/diff_cont/cmd_vel',
+                    'joy_vel': '/cmd_vel_joy',
                     'publish_stamped_twist': 'true',
                 }.items(),
              )
+
+    twist_stamper = Node(
+        package='twist_stamper',
+        executable='twist_stamper',
+        parameters=[{'use_sim_time': True}],
+        remappings=[
+            ('cmd_vel_in', '/cmd_vel'),
+            ('cmd_vel_out', '/cmd_vel_nav_stamped')
+        ],
+        output='screen',
+    )
+
+    twist_mux_params = os.path.join(
+        get_package_share_directory(package_name), 'config', 'twist_mux.yaml')
+
+    twist_mux = Node(
+        package='twist_mux',
+        executable='twist_mux',
+        parameters=[twist_mux_params, {'use_sim_time': True}],
+        remappings=[('cmd_vel_out', '/diff_cont/cmd_vel')],
+        output='screen',
+    )
+
+    slam_params = os.path.join(
+        get_package_share_directory(package_name), 'config', 'mapper_params_online_async.yaml')
+
+    slam = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(
+            get_package_share_directory('slam_toolbox'),
+            'launch', 'online_async_launch.py')),
+        launch_arguments={
+            'slam_params_file': slam_params,
+            'use_sim_time': 'true',
+        }.items(),    
+    )
 
     # Launch them all!
     return LaunchDescription([
@@ -98,5 +133,8 @@ def generate_launch_description():
         ros_gz_bridge,
         diff_drive_spawner,
         joint_broad_spawner,
+        twist_stamper,
+        twist_mux,
+        slam,
         joystick
     ])
